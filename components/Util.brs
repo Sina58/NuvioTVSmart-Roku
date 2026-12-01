@@ -649,12 +649,13 @@ function Lang_Rank(code as string) as integer
     return 2
 end function
 
-function Fmt_Clock(dt as object) as string
+function Fmt_Clock(dt as object, clock24 = invalid as dynamic) as string
     h = dt.GetHours()
     mins = dt.GetMinutes()
     mm = mins.ToStr()
     if mins < 10 then mm = "0" + mm
-    if Bool_Of(St_Pref("clock24"), true)
+    if clock24 = invalid then clock24 = St_Pref("clock24")
+    if Bool_Of(clock24, true)
         hh = h.ToStr()
         if h < 10 then hh = "0" + hh
         return hh + ":" + mm
