@@ -652,12 +652,17 @@ end function
 function Fmt_Clock(dt as object) as string
     h = dt.GetHours()
     mins = dt.GetMinutes()
+    mm = mins.ToStr()
+    if mins < 10 then mm = "0" + mm
+    if Bool_Of(St_Pref("clock24"), true)
+        hh = h.ToStr()
+        if h < 10 then hh = "0" + hh
+        return hh + ":" + mm
+    end if
     suffix = L("a. m.")
     if h >= 12 then suffix = L("p. m.")
     h = h mod 12
     if h = 0 then h = 12
-    mm = mins.ToStr()
-    if mins < 10 then mm = "0" + mm
     return h.ToStr() + ":" + mm + " " + suffix
 end function
 

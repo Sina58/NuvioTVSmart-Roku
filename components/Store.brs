@@ -875,6 +875,7 @@ function St_PlayerDefaults() as object
         pauseOverlay: true
         autoNext: true
         clock: true
+        clock24: true
         tmdbLanguage: ""
         showAddonName: false
         showTypeSuffix: true
