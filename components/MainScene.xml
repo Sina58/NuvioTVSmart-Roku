@@ -180,6 +180,11 @@
             <Label id="loadingText" translation="[0,540]" width="1920" horizAlign="center" font="font:MediumBoldSystemFont" color="0xFFFFFFFF" />
             <Label id="loadingHint" translation="[0,600]" width="1920" horizAlign="center" font="font:SmallestSystemFont" color="0xA6A6AEFF" text="Atrás para cancelar" />
         </Group>
+        <Group id="initialLoadStatus" visible="false" translation="[1844,32]">
+            <Poster width="44" height="44" uri="pkg:/images/pill.9.png" blendColor="0x1C1C26DD" />
+            <Poster id="initialLoadStatusIcon" translation="[10,10]" width="24" height="24" loadDisplayMode="scaleToFit" />
+        </Group>
+        <Timer id="initialLoadStatusTimer" duration="2.0" repeat="false" />
         <Timer id="heroTimer" duration="0.25" repeat="false" />
         <Timer id="searchTimer" duration="1.0" repeat="false" />
         <Timer id="loginTimer" duration="5" repeat="false" />

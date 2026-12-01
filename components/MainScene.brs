@@ -38,6 +38,10 @@ sub init()
     m.skeleton.observeField("visible", "onSkeletonVisible")
     m.loadingText = m.top.findNode("loadingText")
     m.loadingHint = m.top.findNode("loadingHint")
+    m.initialLoadStatus = m.top.findNode("initialLoadStatus")
+    m.initialLoadStatusIcon = m.top.findNode("initialLoadStatusIcon")
+    m.initialLoadStatusTimer = m.top.findNode("initialLoadStatusTimer")
+    m.initialLoadStatusTimer.observeField("fire", "onInitialLoadStatusTimer")
     m.heroTimer = m.top.findNode("heroTimer")
     m.expanded = m.top.findNode("expanded")
     m.expandTimer = m.top.findNode("expandTimer")
@@ -402,7 +406,14 @@ end sub
 
 sub loadHome()
     applyTheme()
-    if not Bool_Of(m.homeLoaded, false) then Progress_Soon()
+    initialLoad = not Bool_Of(m.homeLoaded, false)
+    if initialLoad
+        m.initialLoadStatusPending = true
+        m.initialLoadStatusIcon.uri = "pkg:/images/loading_stop_hand.png"
+        m.initialLoadStatus.visible = true
+        m.initialLoadStatusTimer.control = "stop"
+        Progress_Soon()
+    end if
     m.homeLoaded = true
     m.needsReload = false
     m.emptyState.visible = false
@@ -488,6 +499,7 @@ sub onCatalogsLoaded(event as object)
         showEmptyState(task.addonCount, task.failed)
     end if
     if m.page = "library" then buildLibrary()
+    if Bool_Of(m.initialLoadStatusPending, false) then finishInitialLoadStatus()
 end sub
 
 function Home_RowKey(row as object) as string
@@ -1174,6 +1186,18 @@ sub showBusy(text as string)
     m.loadingHint.visible = true
     m.loading.visible = true
     m.spinner.control = "start"
+end sub
+
+sub finishInitialLoadStatus()
+    m.initialLoadStatusPending = false
+    m.initialLoadStatusIcon.uri = "pkg:/images/loading_thumbs_up.png"
+    m.initialLoadStatusTimer.control = "stop"
+    m.initialLoadStatusTimer.duration = 2.0
+    m.initialLoadStatusTimer.control = "start"
+end sub
+
+sub onInitialLoadStatusTimer()
+    m.initialLoadStatus.visible = false
 end sub
 
 sub hideBusy()
