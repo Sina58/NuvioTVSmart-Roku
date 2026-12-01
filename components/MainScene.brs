@@ -409,7 +409,7 @@ sub loadHome()
     initialLoad = not Bool_Of(m.homeLoaded, false)
     if initialLoad
         m.initialLoadStatusPending = true
-        m.initialLoadStatusIcon.uri = "pkg:/images/loading_stop_hand.png"
+        m.initialLoadStatusIcon.uri = "pkg:/images/loading_cross.png"
         m.initialLoadStatus.visible = true
         m.initialLoadStatusTimer.control = "stop"
         Progress_Soon()
@@ -1190,7 +1190,7 @@ end sub
 
 sub finishInitialLoadStatus()
     m.initialLoadStatusPending = false
-    m.initialLoadStatusIcon.uri = "pkg:/images/loading_thumbs_up.png"
+    m.initialLoadStatusIcon.uri = "pkg:/images/loading_tick.png"
     m.initialLoadStatusTimer.control = "stop"
     m.initialLoadStatusTimer.duration = 2.0
     m.initialLoadStatusTimer.control = "start"
