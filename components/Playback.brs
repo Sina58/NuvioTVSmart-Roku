@@ -1839,6 +1839,7 @@ sub scrobble(action as string)
     progress = 0.0
     if video.duration > 0 then progress = video.position * 100.0 / video.duration
     task = CreateObject("roSGNode", "AccountTask")
+    St_ObserveTask(task)
     task.mode = "scrobble"
     task.params = { action: action, imdb: m.ctx.imdb, isShow: isSeries(), season: ToInt(m.ctx.epSeason, -1), episode: ToInt(m.ctx.epEpisode, -1), progress: progress }
     task.control = "RUN"
@@ -1865,7 +1866,12 @@ sub saveProgress_Run()
     total = Int(video.duration)
     m.lastSaved = current
     if Bool_Of(m.ctx.cloud, false)
-        Cloud_SaveSpot(Str_Of(m.ctx.videoId), current, total)
+        Progress_SaveAsync({
+            mode: "cloud"
+            videoId: Str_Of(m.ctx.videoId)
+            position: current
+            duration: total
+        })
         return
     end if
     if not m.prefs.continueWatching or current < 10 then return
@@ -1877,19 +1883,48 @@ sub saveProgress_Run()
         NextUp_Save()
         return
     end if
-    St_SaveProgress({
-        metaId: m.ctx.metaId
-        videoId: m.ctx.videoId
-        kind: m.ctx.kind
-        title: m.ctx.title
-        poster: m.ctx.poster
-        background: m.ctx.background
-        episode: m.ctx.episodeLabel
-        thumb: progressThumb()
-        altIds: m.ctx.videoIds
-        position: current
-        duration: total
+    Progress_SaveAsync({
+        mode: "local"
+        entry: {
+            metaId: m.ctx.metaId
+            videoId: m.ctx.videoId
+            kind: m.ctx.kind
+            title: m.ctx.title
+            poster: m.ctx.poster
+            background: m.ctx.background
+            episode: m.ctx.episodeLabel
+            thumb: progressThumb()
+            altIds: m.ctx.videoIds
+            position: current
+            duration: total
+        }
     })
+end sub
+
+sub Progress_SaveAsync(request as object)
+    if m.progressSaveTask <> invalid
+        m.progressSavePending = request
+        return
+    end if
+    task = CreateObject("roSGNode", "ProgressSaveTask")
+    St_ObserveTask(task)
+    task.request = request
+    task.observeField("result", "onProgressSaveDone")
+    m.top.appendChild(task)
+    m.progressSaveTask = task
+    task.control = "RUN"
+end sub
+
+sub onProgressSaveDone(event as object)
+    task = event.getRoSGNode()
+    if m.progressSaveTask = invalid or not task.isSameNode(m.progressSaveTask) then return
+    St_ApplyTaskChanges(task)
+    task.unobserveField("result")
+    m.top.removeChild(task)
+    m.progressSaveTask = invalid
+    pending = m.progressSavePending
+    m.progressSavePending = invalid
+    if pending <> invalid then Progress_SaveAsync(pending)
 end sub
 
 sub NextUp_Save()
@@ -2045,6 +2080,7 @@ end sub
 sub startTrailerLookup(meta as object)
     if not Bool_Of(St_Pref("trailerButton"), true) and not Bool_Of(St_Pref("trailerAutoplay"), false) then return
     task = CreateObject("roSGNode", "TrailerTask")
+    St_ObserveTask(task)
     task.imdb = Str_Of(m.ctx.imdb)
     task.kind = Str_Of(m.ctx.kind)
     task.localYt = meta.trailerLocal
@@ -2060,6 +2096,7 @@ sub onTrailerFound(event as object)
     m.lastAct = "onTrailerFound"
     task = event.getRoSGNode()
     if m.trailerTask = invalid or not task.isSameNode(m.trailerTask) then return
+    St_ApplyTaskChanges(task)
     m.trailerTask = invalid
     r = task.result
     if r = invalid or Str_Of(r.url) = "" or not m.detailsOpen or task.tag <> m.ctx.metaId then return
